@@ -249,6 +249,45 @@ public final class ExternalProgress {
             return clampedStart + clampedOpen;
         }
 
+        /**
+         * Highest position/duration ratio sent with a real duration to a stock result handler whose watched
+         * rule is position/duration > 0.7f (Stremio phone 2.7.1). Kept below 0.7 so float rounding never
+         * reaches the stock mark; between this and the 90% rule the duration stays 0 (position only).
+         */
+        static final double STOCK_SAFE_RATIO = 0.69;
+
+        /**
+         * Duration handed to the stock Compose result handler for a non-completed result. The handler always
+         * stores it (SeekAction overwrites LibraryItem.state.duration), so 0 empties the Continue Watching
+         * bar; it is only needed where a real value would trigger the stock watched mark too early.
+         * ratioFixed: the build's stock rule is position/duration (false = inverted 2.4/2.5 rule or unknown).
+         */
+        static long composeDispatchDuration(long position, long duration, boolean watched, boolean ratioFixed) {
+            if (duration <= 0L) return 0L;
+            if (watched) return duration;
+            if (ratioFixed && position >= 0L && (double) position / (double) duration <= STOCK_SAFE_RATIO) {
+                return duration;
+            }
+            return 0L;
+        }
+
+        /**
+         * Compose builds: the stock handler stores whatever position it gets (SeekAction), so a
+         * non-completed result without a usable position, or one the early-Back guard rejected, must carry
+         * the resume point it was launched from instead of 0. Returns -1 when the result's own value stands.
+         */
+        static long composeKeepStart(boolean completed, boolean keptStart, long position, long startMs) {
+            if (completed || startMs <= 0L) return -1L;
+            if (keptStart || position <= 0L) return startMs;
+            return -1L;
+        }
+
+        /** The stored handoff record was written by the launch this process made (same video). */
+        static boolean recordMatchesLaunch(boolean hadLaunch, String recordVideoId, String launchVideoId) {
+            if (!hadLaunch || recordVideoId == null || launchVideoId == null) return false;
+            return recordVideoId.length() > 0 && recordVideoId.equals(launchVideoId);
+        }
+
         static boolean isEofResult(String action, int resultCode, long position, long duration) {
             if (resultCode != -1 || position != 0L || duration != 0L || action == null) return false;
             return "org.videolan.vlc.player.result".equals(action)
@@ -1065,6 +1104,18 @@ public final class ExternalProgress {
             Context ctx = journalContext();
             HandoffRecord rec = HandoffRecord.load(ctx);
             long startMs = rec == null ? 0L : rec.startMs;
+            // Compose builds: the stock handler Seeks whatever is returned into the player model now loaded,
+            // so a value derived from the stored record (journal row, kept start) is only used when that
+            // record belongs to the launch this process just made.
+            boolean recIsThisLaunch = Gate.recordMatchesLaunch(hadLaunch, rec == null ? null : rec.videoId,
+                    launchVideoId);
+            if (!stockResultHook() && data == null && !recIsThisLaunch) {
+                PlaybackDiary.ev(ctx, "ext.result", "player", launchTarget, "code", resultCode, "nodata", true,
+                        "foreign_record", rec != null, "vid", parsedVideoId);
+                launchedAt = 0L;
+                return null; // nothing of this launch to store; the stock null path skips its Seek
+            }
+            long keepStartMs = stockResultHook() || recIsThisLaunch ? startMs : 0L;
             long stamp = launchedAt > 0L ? launchedAt : (rec == null ? 0L : rec.launchedAt);
             long playedMs = stamp > 0L ? System.currentTimeMillis() - stamp : Long.MAX_VALUE;
             String action = null;
@@ -1174,16 +1225,38 @@ public final class ExternalProgress {
             if (completed) {
                 return newResult(Math.max(position, 0L), Math.max(duration, 0L), true);
             }
+            if (!stockResultHook()) {
+                // Compose builds: the stock handler always stores the position it gets (SeekAction), so
+                // an early Back below the resume point or a result without a position keeps the start.
+                long keep = Gate.composeKeepStart(false, out.keptStart, out.position, keepStartMs);
+                if (keep > 0L) {
+                    if (data == null) {
+                        // No result Intent: the stock dispatcher returns null and the handler skips its
+                        // Seek, which keeps both the resume point and the stored duration untouched.
+                        Log.i(TAG, "result without data: keeping resume point " + keep + " (no Seek)");
+                        return null;
+                    }
+                    long realDur = duration > 0L ? duration : known;
+                    long dispatched = Gate.composeDispatchDuration(keep, realDur, false, stockRatioFixed());
+                    Log.i(TAG, "result for stock handler: keep start=" + keep + " (pos=" + out.position
+                            + (out.keptStart ? " early-back" : " no position") + ") dur=" + dispatched);
+                    return newResult(keep, dispatched, false);
+                }
+            }
             if (out.position > 0L && out.duration > 0L) {
                 if (!stockResultHook()) {
-                    // No hook sees the stock result handler on this build, and its watched rule divides
-                    // duration by position (inverted): a real duration would mark every return as watched.
-                    // It gets the position only, unless our own rule says watched: then the real values
-                    // go through and the same stock rule produces the watched mark.
+                    // No hook sees the stock result handler on this build. Its watched rule is > 0.7: on
+                    // 2.4/2.5 inverted (duration / position, every return would count as watched), on 2.7.1
+                    // position / duration. The real duration goes through when our own 90% rule says
+                    // watched, or when the stock rule provably cannot fire (stockRatioFixed, <= 69%);
+                    // otherwise the position only, so the 90% rule stays the one that marks watched.
                     boolean watched = out.watchedReason != null;
-                    Log.i(TAG, "result for stock handler: " + (watched ? "watched " : "position only ")
-                            + "pos=" + out.position + " dur=" + out.duration);
-                    return newResult(out.position, watched ? out.duration : 0L, false);
+                    long dispatched = Gate.composeDispatchDuration(out.position, out.duration, watched,
+                            stockRatioFixed());
+                    Log.i(TAG, "result for stock handler: " + (watched ? "watched " : dispatched > 0L
+                            ? "position+duration " : "position only ") + "pos=" + out.position
+                            + " dur=" + out.duration + " dispatched dur=" + dispatched);
+                    return newResult(out.position, dispatched, false);
                 }
                 // Stock sees duration 0: no inverted-getProgress watched mark, and its UpdateProgress
                 // is dropped; onExternalResult stores the real values and marks watched by our rule.
@@ -1226,6 +1299,15 @@ public final class ExternalProgress {
      * 1.6.12 keeps false and relaunches through maybeBinge().
      */
     static boolean composeBinge() {
+        return false;
+    }
+
+    /**
+     * True when the patch found the build's stock external-result handler and its watched rule divides the
+     * position by the duration (Stremio phone 2.7.1). The patch rewrites this to true only after reading
+     * that handler's bytecode; false keeps the position-only result of the 2.4/2.5 inverted rule.
+     */
+    static boolean stockRatioFixed() {
         return false;
     }
 

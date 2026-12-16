@@ -112,6 +112,24 @@ val externalPlayerProgressPatch = bytecodePatch(
                     nop
                 """.trimIndent()
             )
+
+            // Compose builds: the contract's result dispatcher returns null BEFORE the parser above when the
+            // player finished without a result Intent (killed, swiped away), so parse() and its session
+            // cleanup (keep-alive notification, heartbeat, session flag, journal fallback) never ran.
+            try {
+                hookNullResultBranch(this, method.definingClass, method.name, method.returnType)
+            } catch (e: Exception) {
+                java.util.logging.Logger.getLogger("ExternalProgressPatch").warning("null-result branch not hooked: ${e.message}")
+            }
+            // Which way the stock handler divides decides whether a real duration is safe below 70%.
+            try {
+                if (stockRatioIsPositionOverDuration(this, parseReturnType)) {
+                    ExternalProgressRatioFixedStub.method.addInstructions(0, "const/4 v0, 0x1\nreturn v0")
+                    java.util.logging.Logger.getLogger("ExternalProgressPatch").info("stock watched rule is position/duration: real duration kept up to 69%")
+                }
+            } catch (e: Exception) {
+                java.util.logging.Logger.getLogger("ExternalProgressPatch").warning("stock watched rule not resolved, position-only results stay: ${e.message}")
+            }
         } else {
             error("No valid ParseResult fingerprint resolved")
         }

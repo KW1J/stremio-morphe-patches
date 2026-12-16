@@ -70,6 +70,13 @@ object ExternalProgressNewResultStub : Fingerprint(
     parameters = listOf("J", "J", "Z"),
 )
 
+/** Stub: true when the build's stock result handler uses position/duration (see ExternalProgress.stockRatioFixed). */
+object ExternalProgressRatioFixedStub : Fingerprint(
+    definingClass = EXTENSION,
+    name = "stockRatioFixed",
+    parameters = emptyList(),
+)
+
 /** Stub to indicate if the stock handler is still hooked. */
 object ExternalProgressStockHookStub : Fingerprint(
     definingClass = EXTENSION,
