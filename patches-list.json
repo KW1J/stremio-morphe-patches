@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.8.2",
+  "version": "1.9.0",
   "patches": [
     {
       "name": "Addon subtitles in subtitle menu (Vimu)",
@@ -52,6 +52,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
@@ -77,6 +84,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -106,6 +120,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
@@ -134,6 +155,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
@@ -159,6 +187,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -207,6 +242,39 @@
       "options": []
     },
     {
+      "name": "Fix ExoPlayer audio with ASS subtitles",
+      "description": "Keeps the FFmpeg audio/video decoders in ExoPlayer when the experimental \"SSA / ASS Subtitles\" option is on, so DTS / TrueHD audio is no longer silent.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.stremio.one",
+          "name": "Stremio",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#5B67F1",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide spoilers",
       "description": "Hides thumbnails and synopses for unwatched episodes in Stremio.\n\nHide spoilers v1.0.0\nRepository: https://github.com/tikkamasalla/stremio-morphe-patches",
       "default": false,
@@ -220,6 +288,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -248,6 +323,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -374,6 +456,74 @@
       "options": []
     },
     {
+      "name": "Load subtitles from device",
+      "description": "Adds \"Load from device\" to the player's Subtitles panel: pick an .srt, .smi, .ass, .ssa or .vtt file from phone storage (any encoding) and it plays with the video.",
+      "default": true,
+      "dependencies": [
+        "ResourcePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.stremio.one",
+          "name": "Stremio",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#5B67F1",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Load subtitles from device manifest",
+      "description": "Declares the file-picker screen for Load subtitles from device. Runs with that patch.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.stremio.one",
+          "name": "Stremio",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#5B67F1",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Mod settings",
       "description": "Adds one Mod settings screen with every setting of these patches: from Stremio Settings on TV 1.10.4/1.12.0, from the launcher shortcut or App info on phone 2.x.",
       "default": true,
@@ -389,6 +539,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -415,6 +572,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -508,6 +672,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
@@ -534,6 +705,13 @@
           "signatures": null,
           "targets": [
             {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
               "version": null,
               "versionCodes": null,
               "isExperimental": true,
@@ -559,6 +737,13 @@
           "appIconColor": "#5B67F1",
           "signatures": null,
           "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,

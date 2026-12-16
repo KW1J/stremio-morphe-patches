@@ -1,3 +1,14 @@
+## [1.9.0](https://github.com/KW1J/stremio-morphe-patches/compare/v1.8.2...v1.9.0) (2026-12-16)
+
+### Bug Fixes
+
+* **exoplayer:** keep FFmpeg audio renderers when SSA/ASS subtitles are enabled [skip ci] ([6a30aaf](https://github.com/KW1J/stremio-morphe-patches/commit/6a30aaffb3405df62b86bd6f50df72cbee230dbc))
+* **progress:** support Stremio 2.7.1 Compose result handler for external player progress [skip ci] ([ab6483e](https://github.com/KW1J/stremio-morphe-patches/commit/ab6483ee1cb3adccb84a512dcf485e4f07014e73))
+
+### New Features
+
+* **subs:** load subtitles from device storage [skip ci] ([66bae6f](https://github.com/KW1J/stremio-morphe-patches/commit/66bae6fd73f2f0e6be3dbfa92087dc510aff14ec))
+
 ## [1.8.2](https://github.com/tikkamasalla/stremio-morphe-patches/compare/v1.8.1...v1.8.2) (2026-11-12)
 
 ### Bug Fixes

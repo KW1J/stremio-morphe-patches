@@ -276,8 +276,8 @@ If patching fails or a feature misbehaves, open an issue with your app version, 
 To build the patches from source, run `./gradlew :patches:build` and load `patches/build/libs/patches-*.mpp` in Morphe Desktop.
 
 <!-- PATCHES_START -->
-> **[v1.8.2](https://github.com/tikkamasalla/stremio-morphe-patches/releases/tag/v1.8.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;19 patches total
-<details open>
+> **[v1.9.0](https://github.com/KW1J/stremio-morphe-patches/releases/tag/v1.9.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
+<details>
 <summary> Vimu&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
 
@@ -298,9 +298,14 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 
 </details>
 
-<details open>
-<summary> Stremio&nbsp;&nbsp;•&nbsp;&nbsp;12 patches</summary>
+<details>
+<summary> Stremio&nbsp;&nbsp;•&nbsp;&nbsp;15 patches</summary>
 <br>
+
+**Supported versions:**
+
+| 2.7.1 |
+| :---: |
 
 | Patch | Description | Options |
 |----------|----------------|-----------|
@@ -309,8 +314,11 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 | [Binge with external players](#binge-with-external-players) | Auto-plays the next episode in the same external player when an episode finishes in Vimu, MX Player, VLC or mpv. |  |
 | [External player progress](#external-player-progress) | Saves watch progress in Stremio when playing in an external player, and starts the player at the saved position. |  |
 | [External player progress manifest](#external-player-progress-manifest) | Declares the keep-alive service for External player progress. Runs with that patch. |  |
+| [Fix ExoPlayer audio with ASS subtitles](#fix-exoplayer-audio-with-ass-subtitles) | Keeps the FFmpeg audio/video decoders in ExoPlayer when the experimental "SSA / ASS Subtitles" option is on, so DTS / TrueHD audio is no longer silent. |  |
 | [Hide spoilers](#hide-spoilers) | Hides thumbnails and synopses for unwatched episodes in Stremio.<br><br>Hide spoilers v1.0.0<br>Repository: https://github.com/tikkamasalla/stremio-morphe-patches |  |
 | [Intro Skip](#intro-skip) | Adds intro and recap skip controls for TV shows, movies and anime in Stremio.<br><br>Intro Skip v1.0.0<br>Repository: https://github.com/tikkamasalla/stremio-morphe-patches | • Enable debug mode |
+| [Load subtitles from device](#load-subtitles-from-device) | Adds "Load from device" to the player's Subtitles panel: pick an .srt, .smi, .ass, .ssa or .vtt file from phone storage (any encoding) and it plays with the video. |  |
+| [Load subtitles from device manifest](#load-subtitles-from-device-manifest) | Declares the file-picker screen for Load subtitles from device. Runs with that patch. |  |
 | [Mod settings](#mod-settings) | Adds one Mod settings screen with every setting of these patches: from Stremio Settings on TV 1.10.4/1.12.0, from the launcher shortcut or App info on phone 2.x. |  |
 | [Mod settings manifest](#mod-settings-manifest) | Declares the Mod settings screen in the manifest. Runs with Mod settings. |  |
 | [Remember tracks per show](#remember-tracks-per-show) | Remembers the last audio and subtitle choice for each series and applies it to other episodes. |  |
