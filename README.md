@@ -7,6 +7,12 @@
 
 Skip intros, recaps, and credits in Stremio and Vimu, including on episodes no database has timed. The patches add on-device skip detection, automatic stream selection, per-show audio and subtitle memory, an SDH subtitle filter (SDH: subtitles for the deaf and hard of hearing), and external player hand-off. Built for Android TV, with phone support since 1.7. Apply them to your own APK with the Morphe app patcher.
 
+> **About this fork.** This is a fork of [tikkamasalla/stremio-morphe-patches](https://github.com/tikkamasalla/stremio-morphe-patches) that adds Stremio phone 2.7.1 support and two player fixes:
+> * [Load subtitles from device](#load-subtitles-from-device): pick an `.srt`, `.smi`, `.ass`, `.ssa`, or `.vtt` file from phone storage in the player's Subtitles panel.
+> * [ExoPlayer audio with ASS subtitles](#exoplayer-audio-with-ass-subtitles): DTS and TrueHD audio no longer go silent when the experimental "SSA / ASS Subtitles" option is on.
+>
+> Every other feature comes from upstream unchanged.
+
 ## At a glance
 
 | Feature | What you get | Where you turn it on |
@@ -19,11 +25,13 @@ Skip intros, recaps, and credits in Stremio and Vimu, including on episodes no d
 | [Auto-pick best stream](#auto-pick-best-stream) | Press play and the best stream starts, without a selection list. | `Auto-pick best stream` patch (on by default) |
 | [Per-show track memory](#per-show-track-memory) | Choose audio and subtitle languages once. Every later episode of the show starts with them. | `Remember tracks per show` patch |
 | [External player hand-off](#external-player-hand-off) | Your external player gets the episode, position, and subtitles. Progress comes back, and the next episode starts there. | `External player progress` and `Binge with external players` patches |
+| [Load subtitles from device](#load-subtitles-from-device) | Subtitle files from phone storage in the player's Subtitles panel, in any common encoding. | `Load subtitles from device` patch (on by default) |
+| [ExoPlayer audio with ASS subtitles](#exoplayer-audio-with-ass-subtitles) | DTS and TrueHD play in ExoPlayer with "SSA / ASS Subtitles" on. | `Fix ExoPlayer audio with ASS subtitles` patch (on by default) |
 | [Spoiler shield](#spoiler-shield) | Browse a series without seeing what happens next. | `Hide spoilers` patch |
 
 ## Install
 
-1. Add this patch source in Morphe Manager: https://morphe.software/add-source?github=tikkamasalla/stremio-morphe-patches
+1. Add this patch source in Morphe Manager: https://morphe.software/add-source?github=KW1J/stremio-morphe-patches
 2. Select Stremio or Vimu and choose your patches, such as "Intro Skip".
 3. Patch and install the APK.
 
@@ -37,7 +45,7 @@ Skip intros, recaps, and credits in Stremio and Vimu, including on episodes no d
 
 ## Supported versions
 
-Eleven Stremio patches are on by default across all five supported versions. A twelfth patch, `Side-by-side install`, is off by default. Support for 1.12.0 and 2.5.0 arrived in 1.7.
+This fork recommends Stremio phone 2.7.1. On 2.7.1 the default selection applies 13 Stremio patches; `Side-by-side install` and `Hide spoilers` are off by default. The versions below 2.7.1 are inherited from upstream and can still be patched as experimental targets, but this fork's two new patches were built and tested on 2.7.1 only.
 
 | App | Version | Notes |
 |---|---|---|
@@ -45,6 +53,7 @@ Eleven Stremio patches are on by default across all five supported versions. A t
 | Stremio TV | 1.10.4 | `arm64` and `armeabi-v7a` builds. |
 | Stremio TV | 1.12.0 | `arm64` and `armeabi-v7a` (bundle). |
 | Stremio phone (`com.stremio.one`, touch UI) | 2.4.0, 2.5.0 | Touch skip button. Open Mod settings from the launcher shortcut. |
+| Stremio phone | **2.7.1** | Recommended target of this fork (`arm64-v8a`, version code 23845729). Adds Load subtitles from device and the ExoPlayer ASS audio fix. |
 | Vimu Media Player (`net.gtvbox.videoplayer`) | 12.00 | Seven dedicated Vimu patches. |
 
 On every Stremio version except 1.6.12, skips snap to keyframes (landing 1-2 seconds early) and the progress bar does not show skip marks. See the [feature guide](docs/FEATURES.md) for a full version breakdown.
@@ -233,6 +242,23 @@ Choose Japanese audio and English subtitles once, and every later episode of tha
 
 Watch in your own player and keep Stremio's progress and your binge. The title, episode, start position, and subtitles go to the player, progress is recorded, and the next episode starts in the same player. Vimu writes its position every 10 seconds, so progress survives a crash. Pressing Back, Home, or stopping early never launches the next episode. Vimu, mpv, and Just Player are tested.
 
+### Load subtitles from device
+
+A `📂 Load from device` entry appears in the language list of the player's Subtitles panel (`📂 기기에서 불러오기` on a Korean phone). Tap it, pick a file in the system file picker, and the subtitle is added to the current video and selected. It works in all three of Stremio's players: ExoPlayer, mpv, and VLC.
+
+| Input | Handling |
+|---|---|
+| `.srt`, `.vtt` | Used as is |
+| `.ass`, `.ssa` | Used as is, styled by the player |
+| `.smi` (SAMI) | Converted to SRT. A file with several language classes (for example `KRCC` and `ENCC`) becomes one track per language. Line breaks, italics, bold, underline, and font colours are kept |
+| Text encoding | Detected automatically: UTF-8 (with or without BOM), UTF-16 (with or without BOM), CP949 / EUC-KR, then Windows-1252 |
+
+Loaded files appear under the same `Load from device` group with their file names and are copied to the app's cache, so the original file can be moved afterwards. Files are limited to 16 MB. The file is format-checked by name first and by content when the name has no known extension.
+
+### ExoPlayer audio with ASS subtitles
+
+With Stremio's experimental "SSA / ASS Subtitles" option on (Settings, Player, shown only when Exo Player is selected), Stremio builds ExoPlayer without its FFmpeg decoders. On phones without hardware DTS or TrueHD decoding, those audio tracks were silent and the audio track button disappeared. The patch hands the ASS subtitle path the same FFmpeg-enabled decoder factory Stremio uses when the option is off, so audio decodes in software when the phone cannot.
+
 ### Spoiler shield
 
 <p>
@@ -257,6 +283,7 @@ Watch in your own player and keep Stremio's progress and your binge. The title, 
 
 * **Embedded chapters:** Read from Matroska and WebM files streamed over `http(s)`.
 * **Unmarked scenes:** Online credits timestamps can skip over an unmarked mid-credits or post-credits scene.
+* **Load subtitles from device:** Loaded files last until the video closes. Bitmap subtitles (`.sub`/`.idx`, `.sup`) are not supported. With ExoPlayer, adding a file briefly re-buffers the video.
 * **Required settings:** `Remember tracks` requires Stremio's built-in "auto select" option on builds newer than 1.6.12. `Auto-pick` requires `Always show stream list` to be turned off.
 
 ## Network connections
@@ -271,7 +298,7 @@ Requests send only the show id or title, season, episode number, and file durati
 
 ## Help
 
-If patching fails or a feature misbehaves, open an issue with your app version, device model, the Morphe log, and relevant logcat lines. See the [feature guide](docs/FEATURES.md) for logcat filter tags.
+If patching fails or a feature misbehaves, open an issue (in [this fork](https://github.com/KW1J/stremio-morphe-patches/issues) for Load subtitles from device and the ExoPlayer audio fix, [upstream](https://github.com/tikkamasalla/stremio-morphe-patches/issues) for everything else) with your app version, device model, the Morphe log, and relevant logcat lines. See the [feature guide](docs/FEATURES.md) for logcat filter tags. Load subtitles from device logs under `LocalSubs`.
 
 To build the patches from source, run `./gradlew :patches:build` and load `patches/build/libs/patches-*.mpp` in Morphe Desktop.
 
@@ -330,6 +357,8 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 <!-- PATCHES_END -->
 
 ## Credits
+
+All upstream features are by [tikkamasalla/stremio-morphe-patches](https://github.com/tikkamasalla/stremio-morphe-patches).
 
 Started from [aniskip-stremio](https://github.com/AzukiSensei/aniskip-stremio) by AzukiSensei, GPLv3. Rewritten with chapter-based skipping, IntroDB support and new skip logic. The SDH annotation rules are adapted from liongalahad-nuviotv-morphe-patches (GPLv3).
 
