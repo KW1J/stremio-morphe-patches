@@ -1,3 +1,9 @@
+## [1.10.0-dev.7](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.6...v1.10.0-dev.7) (2026-12-18)
+
+### Bug Fixes
+
+* **subtitles:** pass Stremio's text style to the Settings description so Settings no longer crashes ([40e43f7](https://github.com/KW1J/stremio-morphe-patches/commit/40e43f7faaa26eef569e8ddc12834f79134f7d27))
+
 ## [1.10.0-dev.6](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-18)
 
 ### Bug Fixes
