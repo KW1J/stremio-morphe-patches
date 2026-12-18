@@ -1,3 +1,5 @@
+[English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Español](README.es.md) | [Русский](README.ru.md)
+
 <p>
 <picture>
   <source srcset="assets/hero@2x.webp" type="image/webp">
@@ -261,7 +263,7 @@ Loaded files appear under the same `Load from device` group with their file name
 
 ASS/SSA subtitles name the fonts they want (for example `맑은 고딕` or `Meiryo`). Android does not ship those fonts, so the player falls back to a default font and styled subtitles lose their look. This patch lets you choose a folder of `.ttf`, `.otf`, or `.ttc` files (for example `/sdcard/Fonts`) that all three players search first.
 
-* **Where to set it:** the `🔤 Subtitle font folder` entry in the player's Subtitles panel, Stremio Settings > Subtitles, or Mod settings. The screen shows how many font files it found (subfolders included). Changes apply from the next playback.
+* **Where to set it:** the `🔤 Subtitle font folder` entry in the player's Subtitles panel (shown in the phone's language), Stremio Settings > Subtitles, or Mod settings. The screen shows how many font files it found (subfolders included). Changes apply from the next playback.
 * **Permission:** Android's "All files access" for Stremio, so the players can read the folder in place without copying it.
 * **Players:** mpv (recommended), VLC, and ExoPlayer with "SSA / ASS Subtitles" on.
 * **Turning it off:** `Reset` in the same screen restores the stock fonts.
