@@ -243,6 +243,7 @@ public final class SubFonts {
 
     private static Method textMethod;
     private static Method themeMethod;
+    private static Method styleMethod;
     private static boolean textBroken;
     private static boolean textResolved;
     private static long descColor = SubFontsCore.COLOR_UNSPECIFIED;
@@ -264,6 +265,25 @@ public final class SubFonts {
             }
         }
         if (textMethod == null) throw new NoSuchMethodException(text + "." + textName);
+        // The TextStyle must be passed explicitly (null crashes inside Text, mid-composition): no getter, no line.
+        String style = cfg().get("style");
+        String styleName = cfg().get("styleName");
+        if (style == null || styleName == null || style.isEmpty()) {
+            textMethod = null;
+            return false;
+        }
+        for (Method m : Class.forName(style).getDeclaredMethods()) {
+            Class<?>[] p = m.getParameterTypes();
+            if (m.getName().equals(styleName) && p.length == 1 && p[0].isInstance(composer)
+                && m.getReturnType() == textMethod.getParameterTypes()[14]) {
+                m.setAccessible(true);
+                styleMethod = m;
+            }
+        }
+        if (styleMethod == null) {
+            textMethod = null;
+            throw new NoSuchMethodException(style + "." + styleName);
+        }
         String theme = cfg().get("theme");
         String themeName = cfg().get("themeName");
         if (theme != null && themeName != null && !theme.isEmpty()) {
@@ -317,12 +337,26 @@ public final class SubFonts {
             return;
         }
         long color = secondaryColor(composer);
+        Object style;
+        try {
+            // Composable getter, called outside Text: reads a CompositionLocal (no groups of its own to unbalance).
+            style = styleMethod.invoke(null, composer);
+        } catch (Throwable t) {
+            textBroken = true;
+            Log.w(TAG, "settings description: text style unavailable", t);
+            return;
+        }
+        if (style == null) {
+            textBroken = true;
+            Log.w(TAG, "settings description: null text style");
+            return;
+        }
         try {
             // Compose Text as compiled in 2.7.1 (19 params): text, modifier, color, fontSize, fontStyle, fontWeight,
             // letterSpacing, decoration, align, lineHeight, overflow, softWrap, maxLines, minLines, style,
             // composer, changed, changed1, defaults. Defaults mask keeps text, color and fontSize.
             textMethod.invoke(null, SubI18n.t(SubI18n.SETTINGS_DESC), null, color, SubFontsCore.sp(13f), null, null,
-                0L, null, null, 0L, 0, Boolean.FALSE, 0, 0, null, composer, 0, 0, SubFontsCore.TEXT_DEFAULTS);
+                0L, null, null, 0L, 0, Boolean.FALSE, 0, 0, style, composer, 0, 0, SubFontsCore.TEXT_DEFAULTS);
         } catch (Throwable t) {
             textBroken = true;
             Log.w(TAG, "settings description failed", t);

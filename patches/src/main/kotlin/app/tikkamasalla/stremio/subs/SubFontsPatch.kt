@@ -222,8 +222,13 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.hookSettingsRow() {
 
     // Optional: Compose Text + theme getter for a one-line description under the row.
     val text = findComposeText(composer)
-    if (text != null) {
+    val style = text?.let { findTextStyleGetter(it.second, composer) }
+    if (text != null && style == null) {
+        java.util.logging.Logger.getLogger("SubFontsPatch").info("text style getter not found: no description under the row")
+    }
+    if (text != null && style != null) {
         config += ";text=${dotted(text.first.type)};textName=${text.second.name}"
+        config += ";style=${dotted(style.definingClass)};styleName=${style.name}"
         val theme = findThemeGetter(composer)
         if (theme != null) config += ";theme=${dotted(theme.first.type)};themeName=${theme.second.name}"
         else java.util.logging.Logger.getLogger("SubFontsPatch").info("theme getter not found: description uses the default colour")
@@ -275,4 +280,43 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.findThemeGetter(compos
         }
     }
     return found.singleOrNull()
+}
+
+/**
+ * Text style getter: Stremio passes the TextStyle explicitly at every Text call (R8 dropped the default), built by a
+ * static (Composer) -> TextStyle call right before. Most frequent such getter across Text call sites.
+ */
+private fun app.morphe.patcher.patch.BytecodePatchContext.findTextStyleGetter(text: Method, composer: String): MethodReference? {
+    val params = text.parameterTypes.map { it.toString() }
+    val styleType = params[14]
+    val styleOffset = params.take(14).sumOf { if (it == "J" || it == "D") 2 else 1 }
+    val counts = HashMap<String, Pair<MethodReference, Int>>()
+    classDefForEach { cd ->
+        for (m in cd.methods) {
+            val insns = m.implementation?.instructions?.toList() ?: continue
+            for ((idx, ins) in insns.withIndex()) {
+                if (ins.opcode != Opcode.INVOKE_STATIC_RANGE) continue
+                val r = ins.methodRef() ?: continue
+                if (r.definingClass != text.definingClass || r.name != text.name || r.params() != params) continue
+                val styleReg = (ins as RegisterRangeInstruction).startRegister + styleOffset
+                for (back in idx - 1 downTo maxOf(0, idx - 40)) {
+                    val prev = insns[back]
+                    if (prev.opcode == Opcode.MOVE_RESULT_OBJECT &&
+                        (prev as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA == styleReg
+                    ) {
+                        val call = insns.getOrNull(back - 1)?.methodRef()
+                        if (call != null && call.returnType == styleType && call.params() == listOf(composer)) {
+                            val key = "${call.definingClass}->${call.name}"
+                            counts[key] = call to ((counts[key]?.second ?: 0) + 1)
+                        }
+                        break
+                    }
+                }
+            }
+        }
+    }
+    val best = counts.values.maxByOrNull { it.second } ?: return null
+    java.util.logging.Logger.getLogger("SubFontsPatch")
+        .info("text style getter: ${best.first.definingClass}.${best.first.name} (${best.second} of ${counts.values.sumOf { it.second }} Text calls)")
+    return if (best.second >= 3) best.first else null
 }
