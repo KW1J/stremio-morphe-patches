@@ -1,3 +1,13 @@
+## [1.10.0-dev.6](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-18)
+
+### Bug Fixes
+
+* **exoplayer:** remove the local ASS cue-track fix and recommend mpv for .ass files [skip ci] ([6df40fa](https://github.com/KW1J/stremio-morphe-patches/commit/6df40fa206e5f51b8c4120ede0e9d94bd3be9551))
+
+### New Features
+
+* **subtitles:** describe the font folder under its Stremio Settings row in seven languages ([38e9fd7](https://github.com/KW1J/stremio-morphe-patches/commit/38e9fd78e893724e8545b6d3c02c1b577c5780bd))
+
 ## [1.10.0-dev.5](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-18)
 
 ### Bug Fixes

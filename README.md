@@ -318,7 +318,7 @@ If patching fails or a feature misbehaves, open an issue (in [this fork](https:/
 To build the patches from source, run `./gradlew :patches:build` and load `patches/build/libs/patches-*.mpp` in Morphe Desktop.
 
 <!-- PATCHES_START -->
-> **[v1.10.0-dev.5](https://github.com/KW1J/stremio-morphe-patches/releases/tag/v1.10.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;25 patches total
+> **[v1.10.0-dev.6](https://github.com/KW1J/stremio-morphe-patches/releases/tag/v1.10.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;24 patches total
 <details>
 <summary> Vimu&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
@@ -341,7 +341,7 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 </details>
 
 <details>
-<summary> Stremio&nbsp;&nbsp;•&nbsp;&nbsp;18 patches</summary>
+<summary> Stremio&nbsp;&nbsp;•&nbsp;&nbsp;17 patches</summary>
 <br>
 
 **Supported versions:**
@@ -359,7 +359,7 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 | [Fix ExoPlayer audio with ASS subtitles](#fix-exoplayer-audio-with-ass-subtitles) | Keeps the FFmpeg audio/video decoders in ExoPlayer when the experimental "SSA / ASS Subtitles" option is on, so DTS / TrueHD audio is no longer silent. |  |
 | [Hide spoilers](#hide-spoilers) | Hides thumbnails and synopses for unwatched episodes in Stremio.<br><br>Hide spoilers v1.0.0<br>Repository: https://github.com/tikkamasalla/stremio-morphe-patches |  |
 | [Intro Skip](#intro-skip) | Adds intro and recap skip controls for TV shows, movies and anime in Stremio.<br><br>Intro Skip v1.0.0<br>Repository: https://github.com/tikkamasalla/stremio-morphe-patches | • Enable debug mode |
-| [Load subtitles from device](#load-subtitles-from-device) | Adds "Load from device" to the player's Subtitles panel: pick an .srt, .smi, .ass, .ssa or .vtt file from phone storage (any encoding) and it plays with the video. |  |
+| [Load subtitles from device](#load-subtitles-from-device) | Adds "Load from device" to the player's Subtitles panel: pick an .srt, .smi, .ass, .ssa or .vtt file from phone storage (any encoding) and it plays with the video. Use mpv for .ass/.ssa files: ExoPlayer pre-renders them slowly and less reliably. |  |
 | [Load subtitles from device manifest](#load-subtitles-from-device-manifest) | Declares the file-picker screen for Load subtitles from device. Runs with that patch. |  |
 | [Mod settings](#mod-settings) | Adds one Mod settings screen with every setting of these patches: from Stremio Settings on TV 1.10.4/1.12.0, from the launcher shortcut or App info on phone 2.x. |  |
 | [Mod settings manifest](#mod-settings-manifest) | Declares the Mod settings screen in the manifest. Runs with Mod settings. |  |
