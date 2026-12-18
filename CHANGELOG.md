@@ -1,3 +1,9 @@
+## [1.10.0-dev.4](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-12-18)
+
+### Bug Fixes
+
+* **subs:** re-attach VLC video after the subtitle file picker [skip ci] ([605d662](https://github.com/KW1J/stremio-morphe-patches/commit/605d662e35f6c1c1be29eeb68c1230ff5c00f849))
+
 ## [1.10.0-dev.3](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.2...v1.10.0-dev.3) (2026-12-18)
 
 ### New Features
