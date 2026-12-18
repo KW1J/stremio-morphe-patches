@@ -370,7 +370,7 @@ public final class LocalSubs {
                     @Override
                     public void run() {
                         if (err != null) {
-                            toast(ctx, "\uC790\uB9C9\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: " + err);
+                            toast(ctx, tr("\uC790\uB9C9\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ", "Could not load the subtitle: ") + err);
                             return;
                         }
                         attach(ctx, made);
@@ -453,10 +453,10 @@ public final class LocalSubs {
                     }
                 }, 6000);
             }
-            toast(ctx, "\uC790\uB9C9 \uBD88\uB7EC\uC634: " + made.get(0)[1] + (made.size() > 1 ? " \uC678 " + (made.size() - 1) + "\uAC1C" : ""));
+            toast(ctx, tr("\uC790\uB9C9 \uBD88\uB7EC\uC634: ", "Subtitle loaded: ") + made.get(0)[1] + (made.size() > 1 ? tr(" \uC678 " + (made.size() - 1) + "\uAC1C", " (+" + (made.size() - 1) + " more)") : ""));
         } catch (Throwable t) {
             Log.w(TAG, "attach", t);
-            toast(ctx, "\uC790\uB9C9\uC744 \uC801\uC6A9\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: " + t.getMessage());
+            toast(ctx, tr("\uC790\uB9C9\uC744 \uC801\uC6A9\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ", "Could not apply the subtitle: ") + t.getMessage());
         }
     }
 
@@ -501,6 +501,15 @@ public final class LocalSubs {
         StringBuilder sb = new StringBuilder();
         for (byte x : d) sb.append(String.format(Locale.ROOT, "%02x", x & 0xff));
         return sb.toString();
+    }
+
+    /** Korean when the device language is Korean, English otherwise. */
+    private static String tr(String ko, String en) {
+        try {
+            return "ko".equals(Locale.getDefault().getLanguage()) ? ko : en;
+        } catch (Throwable t) {
+            return en;
+        }
     }
 
     private static void toast(Context ctx, String msg) {
