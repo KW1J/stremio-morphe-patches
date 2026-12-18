@@ -188,12 +188,10 @@ public final class LocalSubs {
     /** Language row / track title (hm3.d): the picker group's name, null for every other code. */
     public static String langName(String code) {
         if (FONT_LANG.equals(code)) {
-            return "ko".equals(Locale.getDefault().getLanguage())
-                ? "\uD83D\uDD24 \uC790\uB9C9 \uD3F0\uD2B8 \uD3F4\uB354" : "\uD83D\uDD24 Subtitle font folder";
+            return SubI18n.t(SubI18n.LANG_FONT_FOLDER);
         }
         if (!LANG.equals(code)) return null;
-        String lang = Locale.getDefault().getLanguage();
-        return "ko".equals(lang) ? "\uD83D\uDCC2 \uAE30\uAE30\uC5D0\uC11C \uBD88\uB7EC\uC624\uAE30" : "\uD83D\uDCC2 Load from device";
+        return SubI18n.t(SubI18n.LANG_LOAD_FROM_DEVICE);
     }
 
     // ------------------------------------------------------------------ picker
@@ -370,7 +368,7 @@ public final class LocalSubs {
                     @Override
                     public void run() {
                         if (err != null) {
-                            toast(ctx, tr("\uC790\uB9C9\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ", "Could not load the subtitle: ") + err);
+                            toast(ctx, SubI18n.f(SubI18n.LOAD_FAILED, err));
                             return;
                         }
                         attach(ctx, made);
@@ -453,10 +451,11 @@ public final class LocalSubs {
                     }
                 }, 6000);
             }
-            toast(ctx, tr("\uC790\uB9C9 \uBD88\uB7EC\uC634: ", "Subtitle loaded: ") + made.get(0)[1] + (made.size() > 1 ? tr(" \uC678 " + (made.size() - 1) + "\uAC1C", " (+" + (made.size() - 1) + " more)") : ""));
+            toast(ctx, made.size() > 1 ? SubI18n.f(SubI18n.LOADED_MORE, made.get(0)[1], made.size() - 1)
+                : SubI18n.f(SubI18n.LOADED, made.get(0)[1]));
         } catch (Throwable t) {
             Log.w(TAG, "attach", t);
-            toast(ctx, tr("\uC790\uB9C9\uC744 \uC801\uC6A9\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ", "Could not apply the subtitle: ") + t.getMessage());
+            toast(ctx, SubI18n.f(SubI18n.APPLY_FAILED, t.getMessage()));
         }
     }
 
@@ -501,15 +500,6 @@ public final class LocalSubs {
         StringBuilder sb = new StringBuilder();
         for (byte x : d) sb.append(String.format(Locale.ROOT, "%02x", x & 0xff));
         return sb.toString();
-    }
-
-    /** Korean when the device language is Korean, English otherwise. */
-    private static String tr(String ko, String en) {
-        try {
-            return "ko".equals(Locale.getDefault().getLanguage()) ? ko : en;
-        } catch (Throwable t) {
-            return en;
-        }
     }
 
     private static void toast(Context ctx, String msg) {

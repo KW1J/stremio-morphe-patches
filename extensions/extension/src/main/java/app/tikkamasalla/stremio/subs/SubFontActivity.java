@@ -49,9 +49,6 @@ public final class SubFontActivity extends Activity {
     private EditText pathEdit;
     private int scanGen;
 
-    private static String t(String ko, String en) {
-        return SubFonts.t(ko, en);
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -86,16 +83,14 @@ public final class SubFontActivity extends Activity {
             }
 
             TextView mainTitle = new TextView(this);
-            mainTitle.setText(t("\uC790\uB9C9 \uD3F0\uD2B8 \uD3F4\uB354", "Subtitle font folder"));
+            mainTitle.setText(SubI18n.t(SubI18n.TITLE));
             mainTitle.setTextSize(titleSp + 6);
             mainTitle.setTextColor(0xFFFFFFFF);
             mainTitle.setPadding(0, 0, 0, dip(8));
             root.addView(mainTitle);
-            root.addView(note(t(
-                "ASS/SSA \uC790\uB9C9\uC774 \uC774 \uD3F4\uB354\uC758 \uAE00\uAF34(.ttf .otf .ttc)\uC744 \uC0AC\uC6A9\uD569\uB2C8\uB2E4 (mpv, ExoPlayer ASS, VLC). \uD558\uC704 \uD3F4\uB354\uB3C4 \uD3EC\uD568\uB429\uB2C8\uB2E4.",
-                "ASS/SSA subtitles use the fonts (.ttf .otf .ttc) in this folder (mpv, ExoPlayer ASS, VLC). Subfolders are included.")));
+            root.addView(note(SubI18n.t(SubI18n.INTRO)));
 
-            header(root, t("\uAD8C\uD55C", "Permission"));
+            header(root, SubI18n.t(SubI18n.PERMISSION));
             LinearLayout permRow = row(root);
             permStatus = rowTitle(permRow, "");
             permRow.setOnClickListener(new View.OnClickListener() {
@@ -105,11 +100,11 @@ public final class SubFontActivity extends Activity {
                 }
             });
 
-            header(root, t("\uD3F4\uB354", "Folder"));
+            header(root, SubI18n.t(SubI18n.FOLDER));
             LinearLayout folderRow = row(root);
             LinearLayout col = column(folderRow);
             folderText = text(col, "", titleSp, 0xFFFFFFFF);
-            text(col, t("\uB20C\uB7EC\uC11C \uD3F4\uB354 \uC120\uD0DD", "Tap to choose a folder"), sumSp, 0xFF888888);
+            text(col, SubI18n.t(SubI18n.TAP_TO_CHOOSE), sumSp, 0xFF888888);
             pill(folderRow, ">", 0xFF7B5BF5);
             folderRow.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -126,12 +121,12 @@ public final class SubFontActivity extends Activity {
             pathEdit.setTextColor(0xFFFFFFFF);
             pathEdit.setHintTextColor(0xFF666666);
             pathEdit.setTextSize(sumSp);
-            pathEdit.setHint(t("\uC9C1\uC811 \uC785\uB825: /storage/emulated/0/Fonts", "Or type a path: /storage/emulated/0/Fonts"));
+            pathEdit.setHint(SubI18n.t(SubI18n.PATH_HINT));
             pathEdit.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
             editRow.addView(pathEdit);
             editRow.setClickable(false);
             editRow.setFocusable(false);
-            TextView use = pill(editRow, t("\uC801\uC6A9", "Use"), 0xFF7B5BF5);
+            TextView use = pill(editRow, SubI18n.t(SubI18n.USE), 0xFF7B5BF5);
             use.setFocusable(true);
             use.setClickable(true);
             use.setPadding(dip(16), dip(8), dip(8), dip(8));
@@ -143,7 +138,7 @@ public final class SubFontActivity extends Activity {
             });
 
             LinearLayout enRow = row(root);
-            rowTitle(enRow, t("\uC0AC\uC6A9", "Use the folder"));
+            rowTitle(enRow, SubI18n.t(SubI18n.USE_FOLDER));
             enabledPill = pill(enRow, "", 0xFF7B5BF5);
             enRow.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -153,14 +148,14 @@ public final class SubFontActivity extends Activity {
                 }
             });
 
-            header(root, t("\uC0C1\uD0DC", "Status"));
+            header(root, SubI18n.t(SubI18n.STATUS));
             LinearLayout stRow = row(root);
             stRow.setClickable(false);
             readout = rowTitle(stRow, "");
             readout.setTextSize(sumSp);
 
             LinearLayout resetRow = row(root);
-            rowTitle(resetRow, t("\uCD08\uAE30\uD654", "Reset"));
+            rowTitle(resetRow, SubI18n.t(SubI18n.RESET));
             resetRow.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -170,9 +165,7 @@ public final class SubFontActivity extends Activity {
                 }
             });
 
-            root.addView(note(t(
-                "\uBCC0\uACBD \uC0AC\uD56D\uC740 \uC7AC\uC0DD\uC744 \uB2E4\uC2DC \uC2DC\uC791\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4. \uB4A4\uB85C \uAC00\uAE30\uB85C \uB3CC\uC544\uAC11\uB2C8\uB2E4.",
-                "Changes apply when playback is (re)started. Back to return.")));
+            root.addView(note(SubI18n.t(SubI18n.CHANGES_NOTE)));
             String f = FontPrefs.folder(this);
             if (f != null) pathEdit.setText(f);
         } catch (Throwable t) {
@@ -202,7 +195,7 @@ public final class SubFontActivity extends Activity {
 
     private void requestAccess() {
         if (hasAccess(this)) {
-            toast(t("\uC774\uBBF8 \uD5C8\uC6A9\uB428", "Already granted"));
+            toast(SubI18n.t(SubI18n.ALREADY_GRANTED));
             return;
         }
         try {
@@ -218,7 +211,7 @@ public final class SubFontActivity extends Activity {
             }
         } catch (Throwable t) {
             Log.w(TAG, "requestAccess", t);
-            toast(t("\uAD8C\uD55C \uD654\uBA74\uC744 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4", "Cannot open the permission screen"));
+            toast(SubI18n.t(SubI18n.CANNOT_OPEN_PERMISSION));
         }
     }
 
@@ -234,8 +227,7 @@ public final class SubFontActivity extends Activity {
             startActivityForResult(i, REQ_TREE);
         } catch (Throwable t) {
             Log.w(TAG, "chooseFolder", t);
-            toast(t("\uD3F4\uB354 \uC120\uD0DD\uAE30\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4. \uACBD\uB85C\uB97C \uC9C1\uC811 \uC785\uB825\uD558\uC138\uC694.",
-                "No folder picker available. Type the path instead."));
+            toast(SubI18n.t(SubI18n.NO_FOLDER_PICKER));
         }
     }
 
@@ -255,8 +247,7 @@ public final class SubFontActivity extends Activity {
         }
         Log.i(TAG, "picked tree " + uri + " -> " + path);
         if (path == null) {
-            toast(t("\uC774 \uC704\uCE58\uB294 \uC2E4\uC81C \uACBD\uB85C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uB0B4\uBD80 \uC800\uC7A5\uC18C/SD\uCE74\uB4DC \uD3F4\uB354\uB97C \uACE0\uB974\uAC70\uB098 \uACBD\uB85C\uB97C \uC785\uB825\uD558\uC138\uC694.",
-                "This location has no file path. Pick a folder on internal storage or an SD card, or type the path."));
+            toast(SubI18n.t(SubI18n.NO_FILE_PATH));
             return;
         }
         FontPrefs.setFolder(this, path);
@@ -267,7 +258,7 @@ public final class SubFontActivity extends Activity {
     private void useTypedPath() {
         String p = SubFontsCore.normalizePath(pathEdit.getText() == null ? null : pathEdit.getText().toString());
         if (p == null) {
-            toast(t("/\uB85C \uC2DC\uC791\uD558\uB294 \uC804\uCCB4 \uACBD\uB85C\uB97C \uC785\uB825\uD558\uC138\uC694", "Type a full path starting with /"));
+            toast(SubI18n.t(SubI18n.TYPE_FULL_PATH));
             return;
         }
         FontPrefs.setFolder(this, p);
@@ -286,20 +277,18 @@ public final class SubFontActivity extends Activity {
         try {
             boolean access = hasAccess(this);
             permStatus.setText(access
-                ? t("\u2705 \uBAA8\uB4E0 \uD30C\uC77C \uC811\uADFC \uD5C8\uC6A9\uB428", "\u2705 All files access granted")
-                : t("\u26A0\uFE0F \uBAA8\uB4E0 \uD30C\uC77C \uC811\uADFC \uAD8C\uD55C \uD544\uC694 \u2014 \uB20C\uB7EC\uC11C \uD5C8\uC6A9",
-                    "\u26A0\uFE0F All files access needed \u2014 tap to grant"));
+                ? SubI18n.t(SubI18n.ACCESS_GRANTED)
+                : SubI18n.t(SubI18n.ACCESS_NEEDED));
             final String folder = FontPrefs.folder(this);
             final boolean enabled = FontPrefs.isEnabled(this);
-            folderText.setText(folder == null ? t("\uC124\uC815 \uC548 \uB428", "Not set") : folder);
+            folderText.setText(folder == null ? SubI18n.t(SubI18n.NOT_SET) : folder);
             enabledPill.setText(enabled ? "On" : "Off");
             enabledPill.setTextColor(enabled ? 0xFF7B5BF5 : 0xFF888888);
             if (folder == null) {
-                readout.setText(t("\uD3F4\uB354\uB97C \uACE0\uB974\uC138\uC694. \uC9C0\uAE08\uC740 \uAE30\uBCF8 \uAE00\uAF34\uB9CC \uC0AC\uC6A9\uD569\uB2C8\uB2E4.",
-                    "Choose a folder. Only the stock fonts are used now."));
+                readout.setText(SubI18n.t(SubI18n.CHOOSE_FOLDER));
                 return;
             }
-            readout.setText(t("\uAC80\uC0AC \uC911\u2026", "Scanning\u2026"));
+            readout.setText(SubI18n.t(SubI18n.SCANNING));
             final int gen = ++scanGen;
             final boolean acc = access;
             new Thread(new Runnable() {
@@ -323,22 +312,21 @@ public final class SubFontActivity extends Activity {
 
     private static String describe(String folder, boolean enabled, boolean access, SubFontsCore.Scan s, boolean active) {
         StringBuilder b = new StringBuilder();
-        b.append(t("\uACBD\uB85C: ", "Path: ")).append(folder).append('\n');
+        b.append(SubI18n.f(SubI18n.PATH, folder)).append('\n');
         if (s.readable) {
-            b.append(t("\uAE00\uAF34 \uD30C\uC77C: ", "Font files: ")).append(s.fonts).append(s.capped ? "+" : "").append('\n');
+            b.append(SubI18n.f(SubI18n.FONT_FILES, s.fonts + (s.capped ? "+" : ""))).append('\n');
         }
         if (!access) {
-            b.append(t("\u26A0\uFE0F \uAD8C\uD55C\uC774 \uC5C6\uC5B4 \uD50C\uB808\uC774\uC5B4\uAC00 \uD3F4\uB354\uB97C \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.\n",
-                "\u26A0\uFE0F No permission: players cannot read the folder.\n"));
+            b.append(SubI18n.t(SubI18n.NO_PERMISSION)).append('\n');
         }
         if (!s.readable) {
-            b.append(t("\u26A0\uFE0F \uD3F4\uB354\uAC00 \uC5C6\uAC70\uB098 \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.\n", "\u26A0\uFE0F Folder missing or unreadable.\n"));
+            b.append(SubI18n.t(SubI18n.FOLDER_UNREADABLE)).append('\n');
         } else if (s.fonts == 0) {
-            b.append(t("\u26A0\uFE0F \uAE00\uAF34 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.\n", "\u26A0\uFE0F No font files found.\n"));
+            b.append(SubI18n.t(SubI18n.NO_FONT_FILES)).append('\n');
         }
-        if (!enabled) b.append(t("\uAEBC\uC838 \uC788\uC74C: \uAE30\uBCF8 \uAE00\uAF34\uB9CC \uC0AC\uC6A9\n", "Off: only the stock fonts are used\n"));
-        b.append(active ? t("\uC801\uC6A9\uB428 (\uB2E4\uC74C \uC7AC\uC0DD\uBD80\uD130)", "Active (from the next playback)")
-            : t("\uC801\uC6A9 \uC548 \uB428", "Not active"));
+        if (!enabled) b.append(SubI18n.t(SubI18n.OFF_STOCK)).append('\n');
+        b.append(active ? SubI18n.t(SubI18n.ACTIVE)
+            : SubI18n.t(SubI18n.NOT_ACTIVE));
         return b.toString();
     }
 

@@ -14,7 +14,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -35,18 +34,6 @@ public final class SubFonts {
     /** Patch-time stub, replaced with "row=...;rowName=...;click=..." (Stremio's link row composable). */
     public static String config() {
         return "";
-    }
-
-    static boolean ko() {
-        try {
-            return "ko".equals(Locale.getDefault().getLanguage());
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    static String t(String ko, String en) {
-        return ko() ? ko : en;
     }
 
     static Context app() {
@@ -162,8 +149,8 @@ public final class SubFonts {
     /** Summary text: the folder, or a "not set" / "off" note. */
     public static String summary(Context ctx) {
         String f = ctx == null ? null : FontPrefs.folder(ctx);
-        if (f == null) return t("\uC124\uC815 \uC548 \uB428", "Not set");
-        if (!FontPrefs.isEnabled(ctx)) return t("\uAEBC\uC9D0: ", "Off: ") + f;
+        if (f == null) return SubI18n.t(SubI18n.NOT_SET);
+        if (!FontPrefs.isEnabled(ctx)) return SubI18n.f(SubI18n.SUMMARY_OFF, f);
         return f;
     }
 
@@ -240,7 +227,7 @@ public final class SubFonts {
             return;
         }
         Context ctx = app();
-        String title = t("\uC790\uB9C9 \uD3F0\uD2B8 \uD3F4\uB354", "Subtitle font folder");
+        String title = SubI18n.t(SubI18n.TITLE);
         String sub = summary(ctx);
         try {
             // (modifier, title, subtitle, icon, external, onClick, trailingIcon, color, composer, changed, defaults)
