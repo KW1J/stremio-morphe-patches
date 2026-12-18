@@ -1,3 +1,9 @@
+## [1.10.0-dev.2](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-12-18)
+
+### Bug Fixes
+
+* **subs:** show Load from device messages in English on non-Korean devices [skip ci] ([c5f260e](https://github.com/KW1J/stremio-morphe-patches/commit/c5f260e1d60c56c76140bb39afef0cf68d69f680))
+
 ## [1.10.0-dev.1](https://github.com/KW1J/stremio-morphe-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-12-18)
 
 ### New Features
