@@ -27,7 +27,8 @@ public final class AssCuesFix {
     private static final String ASS_TRACK = "io.github.peerless2012.ass.AssTrack";
     private static final String ASS_RENDER = "io.github.peerless2012.ass.AssRender";
     private static final String CUES = "CUES";
-    private static final long LOCK_TIMEOUT_SECONDS = 3L;
+    private static final long LOCK_TIMEOUT_MS = 1000L;
+    private static volatile boolean lockBroken;
     private static final int DEBUG_LOG_LIMIT = 20;
 
     private static final ReentrantLock LOCK = new ReentrantLock(true);
@@ -208,15 +209,22 @@ public final class AssCuesFix {
         if (parser == null) return;
         State state = STATE.get();
         boolean outer = state.depth == 0;
-        if (outer) {
+        if (outer && lockBroken) {
+            state.locked = false;
+        } else if (outer) {
             boolean acquired = false;
             try {
-                acquired = LOCK.tryLock(LOCK_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                acquired = LOCK.tryLock(LOCK_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
             state.locked = acquired;
-            if (!acquired) logOnce("lock-timeout", "could not serialize ASS parse within 3s", null);
+            if (!acquired) {
+                // A parse that threw before exit() could hold the lock forever: stop serializing (stock behaviour)
+                // instead of stalling every later subtitle chunk for the timeout.
+                lockBroken = true;
+                logOnce("lock-timeout", "could not serialize ASS parse within 1s; fix disabled", null);
+            }
         }
         state.depth++;
         Frame frame = null;
