@@ -303,7 +303,7 @@ If patching fails or a feature misbehaves, open an issue (in [this fork](https:/
 To build the patches from source, run `./gradlew :patches:build` and load `patches/build/libs/patches-*.mpp` in Morphe Desktop.
 
 <!-- PATCHES_START -->
-> **[v1.9.0](https://github.com/KW1J/stremio-morphe-patches/releases/tag/v1.9.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
+> **[v1.10.0-dev.1](https://github.com/KW1J/stremio-morphe-patches/releases/tag/v1.10.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;24 patches total
 <details>
 <summary> Vimu&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
@@ -326,7 +326,7 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 </details>
 
 <details>
-<summary> Stremio&nbsp;&nbsp;•&nbsp;&nbsp;15 patches</summary>
+<summary> Stremio&nbsp;&nbsp;•&nbsp;&nbsp;17 patches</summary>
 <br>
 
 **Supported versions:**
@@ -351,6 +351,8 @@ To build the patches from source, run `./gradlew :patches:build` and load `patch
 | [Remember tracks per show](#remember-tracks-per-show) | Remembers the last audio and subtitle choice for each series and applies it to other episodes. |  |
 | [Side-by-side install](#side-by-side-install) | Installs the patched app separately as Stremio Morphe (package com.stremio.one.morphe) so it can sit next to the normal Stremio instead of replacing it. Off by default. |  |
 | [Smoother playback](#smoother-playback) | Frame-rate matching (Seamless only / Always / Off), a larger, debrid-friendly playback buffer, and no stream re-open freeze when arriving addon subtitles would not change what is on screen, for Stremio's own player. |  |
+| [Subtitle font folder](#subtitle-font-folder) | Lets ASS/SSA subtitles use .ttf/.otf/.ttc fonts from a folder you choose (mpv, ExoPlayer ASS, VLC). Set it from the player's Subtitles panel, Settings > Subtitles or Mod settings; needs all-files access. |  |
+| [Subtitle font folder manifest](#subtitle-font-folder-manifest) | Declares the Subtitle font folder screen and the all-files access permission. Runs with that patch. |  |
 
 </details>
 

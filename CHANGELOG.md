@@ -1,3 +1,9 @@
+## [1.10.0-dev.1](https://github.com/KW1J/stremio-morphe-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-12-18)
+
+### New Features
+
+* **subs:** subtitle font folder for ASS/SSA (mpv, ExoPlayer libass, VLC) [skip ci] ([eec18e7](https://github.com/KW1J/stremio-morphe-patches/commit/eec18e7ecb1cf8ce13bc7281546a8d36d14fb5fd))
+
 ## [1.9.0](https://github.com/KW1J/stremio-morphe-patches/compare/v1.8.2...v1.9.0) (2026-12-16)
 
 ### Bug Fixes
