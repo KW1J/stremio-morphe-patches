@@ -1,3 +1,10 @@
+## [1.10.0-dev.5](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-18)
+
+### Bug Fixes
+
+* **exoplayer:** render each ASS cue track with its own libass track [skip ci] ([0b220db](https://github.com/KW1J/stremio-morphe-patches/commit/0b220dbf525b6903b7c8585ca8b5f144606ca848))
+* **exoplayer:** stop serializing ASS parses if the lock is ever stuck [skip ci] ([e416aaa](https://github.com/KW1J/stremio-morphe-patches/commit/e416aaa00801be34c61b48ad822afbdb964e0585))
+
 ## [1.10.0-dev.4](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-12-18)
 
 ### Bug Fixes

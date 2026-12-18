@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.10.0-dev.4",
+  "version": "1.10.0-dev.5",
   "patches": [
     {
       "name": "Addon subtitles in subtitle menu (Vimu)",
@@ -244,6 +244,39 @@
     {
       "name": "Fix ExoPlayer audio with ASS subtitles",
       "description": "Keeps the FFmpeg audio/video decoders in ExoPlayer when the experimental \"SSA / ASS Subtitles\" option is on, so DTS / TrueHD audio is no longer silent.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.stremio.one",
+          "name": "Stremio",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#5B67F1",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.7.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Fix local ASS subtitles in ExoPlayer",
+      "description": "Makes ExoPlayer's libass render each ASS subtitle track with its own track, so an .ass file loaded from device (with \"SSA / ASS Subtitles\" on) is no longer parsed before its track is selected and shows its cues reliably.",
       "default": true,
       "dependencies": [],
       "compatiblePackages": [
