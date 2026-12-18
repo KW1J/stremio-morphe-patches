@@ -50,6 +50,9 @@ public final class LocalSubs {
     /** ISO 639 private-use code: groups the picker row and loaded files under one language row. */
     public static final String LANG = "qlf";
     public static final String PICKER_ID = "morphe_local_sub_picker";
+    /** Second pseudo row ("Subtitle font folder"), own private-use language so it gets its own group row. */
+    public static final String FONT_LANG = "qlg";
+    public static final String FONT_ID = "morphe_sub_font_folder";
     private static final String ID_PREFIX = "morphe_localsub_";
     private static final long MAX_BYTES = 16L * 1024 * 1024;
 
@@ -100,13 +103,18 @@ public final class LocalSubs {
 
     public static boolean isPseudo(Object track) {
         try {
-            return PICKER_ID.equals(idOf(track));
+            String id = idOf(track);
+            return PICKER_ID.equals(id) || FONT_ID.equals(id);
         } catch (Throwable t) {
             return false;
         }
     }
 
     private static Object newTrack(String id, Uri uri, String label, String mime) throws Exception {
+        return newTrack(id, uri, label, mime, LANG);
+    }
+
+    private static Object newTrack(String id, Uri uri, String label, String mime, String lang) throws Exception {
         Class<?> trackClass = Class.forName(cls("track"));
         Constructor<?> ctor = null;
         for (Constructor<?> c : trackClass.getDeclaredConstructors()) {
@@ -121,7 +129,7 @@ public final class LocalSubs {
         ctor.setAccessible(true);
         @SuppressWarnings({"unchecked", "rawtypes"})
         Object text = Enum.valueOf((Class) ctor.getParameterTypes()[0], "TEXT");
-        return ctor.newInstance(text, id, uri, label, LANG, false, false, false, null, mime, null, false);
+        return ctor.newInstance(text, id, uri, label, lang, false, false, false, null, mime, null, false);
     }
 
     // ------------------------------------------------------------------ hooks
@@ -132,13 +140,16 @@ public final class LocalSubs {
             if (cfg().get("track") == null) return text;
             List<Object> out = new ArrayList<>(text == null ? new ArrayList<>() : text);
             boolean hasPicker = false;
+            boolean hasFont = false;
             List<String> ids = new ArrayList<>();
             for (Object t : out) {
                 String id = idOf(t);
                 ids.add(id);
                 if (PICKER_ID.equals(id)) hasPicker = true;
+                if (FONT_ID.equals(id)) hasFont = true;
             }
             if (!hasPicker) out.add(newTrack(PICKER_ID, null, null, null));
+            if (!hasFont && fontEntry()) out.add(newTrack(FONT_ID, null, null, null, FONT_LANG));
             final String want = pendingId;
             if (want != null && ids.contains(want)) {
                 Object reported = null;
@@ -165,7 +176,8 @@ public final class LocalSubs {
         try {
             if (playerState != null) state = new WeakReference<>(playerState);
             if (!isPseudo(track)) return false;
-            openPicker();
+            if (FONT_ID.equals(idOf(track))) openFontFolder();
+            else openPicker();
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "onSelect", t);
@@ -175,6 +187,10 @@ public final class LocalSubs {
 
     /** Language row / track title (hm3.d): the picker group's name, null for every other code. */
     public static String langName(String code) {
+        if (FONT_LANG.equals(code)) {
+            return "ko".equals(Locale.getDefault().getLanguage())
+                ? "\uD83D\uDD24 \uC790\uB9C9 \uD3F0\uD2B8 \uD3F4\uB354" : "\uD83D\uDD24 Subtitle font folder";
+        }
         if (!LANG.equals(code)) return null;
         String lang = Locale.getDefault().getLanguage();
         return "ko".equals(lang) ? "\uD83D\uDCC2 \uAE30\uAE30\uC5D0\uC11C \uBD88\uB7EC\uC624\uAE30" : "\uD83D\uDCC2 Load from device";
@@ -200,6 +216,21 @@ public final class LocalSubs {
         ctx.startActivity(i);
     }
 
+    private static Boolean fontEntry;
+
+    /** The font-folder row is offered only when its screen is declared (Subtitle font folder patch applied). */
+    private static boolean fontEntry() {
+        if (fontEntry == null) fontEntry = SubFonts.available(app());
+        return fontEntry;
+    }
+
+    private static void openFontFolder() {
+        Context ctx = app();
+        if (ctx == null) return;
+        armMpvSurfaceGuard((Application) ctx);
+        SubFonts.open(ctx);
+    }
+
     // ------------------------------------------------------------------ mpv surface guard
 
     /**
@@ -220,7 +251,7 @@ public final class LocalSubs {
             app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override
                 public void onActivityPaused(Activity a) {
-                    if (a instanceof LocalSubPickerActivity) return;
+                    if (a instanceof LocalSubPickerActivity || a instanceof SubFontActivity) return;
                     app.unregisterActivityLifecycleCallbacks(this);
                     SurfaceView sv = largestSurfaceView(a.getWindow().getDecorView());
                     if (sv != null) guard(sv, mpv);

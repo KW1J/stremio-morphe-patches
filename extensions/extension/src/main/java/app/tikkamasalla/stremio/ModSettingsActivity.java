@@ -31,11 +31,13 @@ import java.util.List;
 import app.tikkamasalla.stremio.introskip.IntroSkipPrefs;
 import app.tikkamasalla.stremio.introskip.IntroSkipSettings;
 import app.tikkamasalla.stremio.subs.SdhPrefs;
+import app.tikkamasalla.stremio.subs.SubFonts;
 
 public class ModSettingsActivity extends Activity {
 
     private static final String TAG = "ModSettings";
     static final String ACTION_FORGET_PLAYER = "forget_player";
+    static final String LINK_SUB_FONTS = "sub_fonts";
     /** Stremio's own switch key (SpoilerHide.KEY); a literal so this class never loads SpoilerHide (androidx.preference). */
     private static final String SPOILER_KEY = "prefs_hide_spoilers";
     /** FrameRateModes.KEY_NOTICE. */
@@ -96,6 +98,7 @@ public class ModSettingsActivity extends Activity {
             View firstFocusable = null;
 
             for (Row row : rows()) {
+                if (!shown(this, row)) continue;
                 if (row.type == Row.HEADER) {
                     TextView tv = new TextView(this);
                     tv.setText(row.title);
@@ -130,7 +133,7 @@ public class ModSettingsActivity extends Activity {
                     summary.setTextColor(0xFF888888);
                     summary.setTextSize(sumSp);
                     if (row.summary != null) summary.setText(row.summary);
-                    if (row.summary != null || row.type == Row.CHOICE) textCol.addView(summary);
+                    if (row.summary != null || row.type == Row.CHOICE || row.type == Row.LINK) textCol.addView(summary);
                     rowView.addView(textCol);
 
                     TextView pill = new TextView(this);
@@ -147,11 +150,35 @@ public class ModSettingsActivity extends Activity {
                             @Override
                             public void onClick(View v) {
                                 try {
-                                    Toast.makeText(ModSettingsActivity.this,
-                                            runAction(ModSettingsActivity.this, row), Toast.LENGTH_SHORT).show();
+                                    String msg = runAction(ModSettingsActivity.this, row);
+                                    if (msg != null && !msg.isEmpty()) {
+                                        Toast.makeText(ModSettingsActivity.this, msg, Toast.LENGTH_SHORT).show();
+                                    }
                                 } catch (Throwable ignored) {
                                     // A toast is optional.
                                 }
+                            }
+                        });
+                    }
+                    if (row.type == Row.LINK) {
+                        rowView.setFocusable(true);
+                        rowView.setClickable(true);
+                        rowView.setFocusableInTouchMode(false);
+                        if (firstFocusable == null) firstFocusable = rowView;
+                        pill.setText(">");
+                        pill.setTextColor(0xFF7B5BF5);
+                        Runnable refresh = new Runnable() {
+                            @Override
+                            public void run() {
+                                summary.setText(linkSummary(ModSettingsActivity.this, row));
+                            }
+                        };
+                        refreshers.add(refresh);
+                        refresh.run();
+                        rowView.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                openLink(ModSettingsActivity.this, row);
                             }
                         });
                     }
@@ -313,7 +340,7 @@ public class ModSettingsActivity extends Activity {
             textCol.addView(title);
 
             TextView summary = new TextView(ctx);
-            summary.setText("Intro skip, auto-pick, tracks, subtitles, spoilers, external player");
+            summary.setText("Intro skip, auto-pick, tracks, subtitles, subtitle fonts, spoilers, external player");
             summary.setTextColor(0xFF888888);
             summary.setTextSize(14);
             textCol.addView(summary);
@@ -395,6 +422,8 @@ public class ModSettingsActivity extends Activity {
         static final int INFO = 3;
         /** A tap runs an action named by key (see runAction); no stored value. */
         static final int ACTION = 4;
+        /** A tap opens another screen named by key (see openLink); summary is live (linkSummary). */
+        static final int LINK = 5;
 
         final int type;
         /** SharedPreferences file name; null = Stremio's default file (packageName + "_preferences"). */
@@ -432,6 +461,10 @@ public class ModSettingsActivity extends Activity {
 
         static Row action(String id, String title, String summary) {
             return new Row(ACTION, null, id, title, summary, false, null, null, null, null);
+        }
+
+        static Row link(String id, String title) {
+            return new Row(LINK, null, id, title, null, false, null, null, null, null);
         }
 
         static Row sw(String file, String key, String title, String summary, boolean def) {
@@ -501,6 +534,8 @@ public class ModSettingsActivity extends Activity {
                 "Pick full dialogue subtitles instead of hearing-impaired tracks", true));
         rows.add(Row.sw(sdh, SdhPrefs.KEY_CLEAN, "Clean SDH text when no other subtitles",
                 "Strip sound notes and speaker labels from the shown cues", true));
+        rows.add(Row.header("Subtitle fonts"));
+        rows.add(Row.link(LINK_SUB_FONTS, "Subtitle font folder"));
         rows.add(Row.header("Library"));
         rows.add(Row.sw(null, SPOILER_KEY, "Hide unwatched spoilers",
                 "Hide thumbnails and synopses for unwatched episodes", false));
@@ -531,7 +566,24 @@ public class ModSettingsActivity extends Activity {
         return rows;
     }
 
-    /** Runs an ACTION row; returns the message to toast. */
+    /** Rows whose screen is not in this build (patch not applied) are hidden, with their section header. */
+    private static boolean shown(Context context, Row row) {
+        if (LINK_SUB_FONTS.equals(row.key) || (row.type == Row.HEADER && "Subtitle fonts".equals(row.title))) {
+            return SubFonts.available(context);
+        }
+        return true;
+    }
+
+    static String linkSummary(Context context, Row row) {
+        if (LINK_SUB_FONTS.equals(row.key)) return SubFonts.summary(context);
+        return "";
+    }
+
+    static void openLink(Context context, Row row) {
+        if (LINK_SUB_FONTS.equals(row.key)) SubFonts.open(context);
+    }
+
+    /** Runs an ACTION row; returns the message to toast (empty = no toast). */
     static String runAction(Context context, Row row) {
         if (ACTION_FORGET_PLAYER.equals(row.key)) {
             return IntroSkipPrefs.forgetExternalPlayer(context)
