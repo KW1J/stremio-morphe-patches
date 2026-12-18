@@ -49,6 +49,10 @@ public final class SubI18n {
     public static final int LOADED = 33;
     public static final int LOADED_MORE = 34;
     public static final int APPLY_FAILED = 35;
+    public static final int ON = 36;
+    public static final int OFF = 37;
+    public static final int UNSUPPORTED_FILE = 38;
+    public static final int NO_FILE_PICKER = 39;
 
     private static final String[][] S = {
         { // TITLE
@@ -338,7 +342,39 @@ public final class SubI18n {
             "\u65E0\u6CD5\u5E94\u7528\u5B57\u5E55\uFF1A%s",
             "\u7121\u6CD5\u5957\u7528\u5B57\u5E55\uFF1A%s",
             "No se pudo aplicar el subt\u00EDtulo: %s",
-            "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u044B: %s" }
+            "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u044B: %s" },
+        { // ON
+            "On",
+            "\uCF2C",
+            "\u30AA\u30F3",
+            "\u5F00",
+            "\u958B",
+            "S\u00ED",
+            "\u0412\u043A\u043B" },
+        { // OFF
+            "Off",
+            "\uB054",
+            "\u30AA\u30D5",
+            "\u5173",
+            "\u95DC",
+            "No",
+            "\u0412\u044B\u043A\u043B" },
+        { // UNSUPPORTED_FILE
+            "Unsupported or empty subtitle file",
+            "\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uAC70\uB098 \uBE44\uC5B4 \uC788\uB294 \uC790\uB9C9 \uD30C\uC77C\uC785\uB2C8\uB2E4",
+            "\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u304B\u7A7A\u306E\u5B57\u5E55\u30D5\u30A1\u30A4\u30EB\u3067\u3059",
+            "\u4E0D\u652F\u6301\u6216\u4E3A\u7A7A\u7684\u5B57\u5E55\u6587\u4EF6",
+            "\u4E0D\u652F\u63F4\u6216\u7A7A\u767D\u7684\u5B57\u5E55\u6A94\u6848",
+            "Archivo de subt\u00EDtulos vac\u00EDo o no compatible",
+            "\u041D\u0435\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u044B\u0439 \u0438\u043B\u0438 \u043F\u0443\u0441\u0442\u043E\u0439 \u0444\u0430\u0439\u043B \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u043E\u0432" },
+        { // NO_FILE_PICKER
+            "No file picker available",
+            "\uD30C\uC77C \uC120\uD0DD\uAE30\uB97C \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4",
+            "\u30D5\u30A1\u30A4\u30EB\u9078\u629E\u753B\u9762\u3092\u5229\u7528\u3067\u304D\u307E\u305B\u3093",
+            "\u6CA1\u6709\u53EF\u7528\u7684\u6587\u4EF6\u9009\u62E9\u5668",
+            "\u6C92\u6709\u53EF\u7528\u7684\u6A94\u6848\u9078\u64C7\u5668",
+            "No hay ning\u00FAn selector de archivos disponible",
+            "\u041D\u0435\u0442 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0432\u044B\u0431\u043E\u0440\u0430 \u0444\u0430\u0439\u043B\u043E\u0432" }
     };
 
     public static int keyCount() {

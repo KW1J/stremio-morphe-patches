@@ -282,7 +282,7 @@ public final class SubFontActivity extends Activity {
             final String folder = FontPrefs.folder(this);
             final boolean enabled = FontPrefs.isEnabled(this);
             folderText.setText(folder == null ? SubI18n.t(SubI18n.NOT_SET) : folder);
-            enabledPill.setText(enabled ? "On" : "Off");
+            enabledPill.setText(SubI18n.t(enabled ? SubI18n.ON : SubI18n.OFF));
             enabledPill.setTextColor(enabled ? 0xFF7B5BF5 : 0xFF888888);
             if (folder == null) {
                 readout.setText(SubI18n.t(SubI18n.CHOOSE_FOLDER));

@@ -27,7 +27,7 @@ public final class LocalSubPickerActivity extends Activity {
             try {
                 startActivityForResult(Intent.createChooser(g, null), REQ);
             } catch (Throwable t) {
-                Toast.makeText(this, "No file picker available", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, SubI18n.t(SubI18n.NO_FILE_PICKER), Toast.LENGTH_LONG).show();
                 finish();
             }
         }

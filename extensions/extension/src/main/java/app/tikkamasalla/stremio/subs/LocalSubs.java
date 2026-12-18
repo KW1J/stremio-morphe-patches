@@ -358,7 +358,7 @@ public final class LocalSubs {
                 String error = null;
                 try {
                     made.addAll(load(ctx, uri));
-                    if (made.isEmpty()) error = "Unsupported or empty subtitle file";
+                    if (made.isEmpty()) error = SubI18n.t(SubI18n.UNSUPPORTED_FILE);
                 } catch (Throwable t) {
                     Log.w(TAG, "load", t);
                     error = t.getClass().getSimpleName() + ": " + t.getMessage();
