@@ -217,8 +217,19 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.hookSettingsRow() {
     val (rowClass, rowMethod) = matching.singleOrNull()
         ?: throw IllegalStateException("link row: ${matching.size} candidates")
     fun dotted(t: String) = t.removePrefix("L").removeSuffix(";").replace('/', '.')
-    val config = "row=${dotted(rowClass.type)};rowName=${rowMethod.name};click=${dotted(rowMethod.parameterTypes[5].toString())}"
+    var config = "row=${dotted(rowClass.type)};rowName=${rowMethod.name};click=${dotted(rowMethod.parameterTypes[5].toString())}"
     if (config.count { it == ';' } != 2 || config.count { it == '=' } != 3) throw IllegalStateException("config has stray separators: $config")
+
+    // Optional: Compose Text + theme getter for a one-line description under the row.
+    val text = findComposeText(composer)
+    if (text != null) {
+        config += ";text=${dotted(text.first.type)};textName=${text.second.name}"
+        val theme = findThemeGetter(composer)
+        if (theme != null) config += ";theme=${dotted(theme.first.type)};themeName=${theme.second.name}"
+        else java.util.logging.Logger.getLogger("SubFontsPatch").info("theme getter not found: description uses the default colour")
+    } else {
+        java.util.logging.Logger.getLogger("SubFontsPatch").info("Compose Text not found: no description under the row")
+    }
 
     SubFontsConfigStubFingerprint.method.addInstructions(
         0,
@@ -230,4 +241,38 @@ private fun app.morphe.patcher.patch.BytecodePatchContext.hookSettingsRow() {
     card.addInstructions(lastCall + 1, "invoke-static/range {v$composerReg .. v$composerReg}, $EXT->settingsRow(Ljava/lang/Object;)V")
     java.util.logging.Logger.getLogger("SubFontsPatch")
         .info("Stremio Settings row: ${card.definingClass}.${card.name} after ${lastRef.definingClass}.${lastRef.name} (composer v$composerReg), row $config")
+}
+
+/** Compose Text(String, Modifier, Color, TextUnit, ..., TextStyle, Composer, Int, Int, Int) as compiled (19 params). */
+private fun app.morphe.patcher.patch.BytecodePatchContext.findComposeText(composer: String): Pair<ClassDef, Method>? {
+    val found = mutableListOf<Pair<ClassDef, Method>>()
+    classDefForEach { cd ->
+        for (m in cd.methods) {
+            if (!AccessFlags.STATIC.isSet(m.accessFlags) || m.returnType != "V") continue
+            val p = m.parameterTypes.map { it.toString() }
+            if (p.size != 19 || p[0] != STRING || p[2] != "J" || p[3] != "J" || p[6] != "J" || p[9] != "J" ||
+                p[10] != "I" || p[11] != "Z" || p[12] != "I" || p[13] != "I" || p[15] != composer ||
+                p[16] != "I" || p[17] != "I" || p[18] != "I"
+            ) continue
+            found += cd to m
+        }
+    }
+    return found.singleOrNull()
+}
+
+/** Theme getter: static (Composer) -> theme interface with 14+ colour getters ()J. */
+private fun app.morphe.patcher.patch.BytecodePatchContext.findThemeGetter(composer: String): Pair<ClassDef, Method>? {
+    val found = mutableListOf<Pair<ClassDef, Method>>()
+    classDefForEach { cd ->
+        for (m in cd.methods) {
+            if (!AccessFlags.STATIC.isSet(m.accessFlags)) continue
+            val p = m.parameterTypes.map { it.toString() }
+            if (p.size != 1 || p[0] != composer || !m.returnType.startsWith("L")) continue
+            val iface = classDefByOrNull(m.returnType) ?: continue
+            if (!AccessFlags.INTERFACE.isSet(iface.accessFlags)) continue
+            val colours = iface.methods.count { it.returnType == "J" && it.parameterTypes.isEmpty() && AccessFlags.ABSTRACT.isSet(it.accessFlags) }
+            if (colours >= 14) found += cd to m
+        }
+    }
+    return found.singleOrNull()
 }
