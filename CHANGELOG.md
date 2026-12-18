@@ -1,3 +1,10 @@
+## [1.10.0-dev.3](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.2...v1.10.0-dev.3) (2026-12-18)
+
+### New Features
+
+* **subs:** translate remaining On/Off, file errors and picker message [skip ci] ([4568ab7](https://github.com/KW1J/stremio-morphe-patches/commit/4568ab7760d788de2b9e44dcdcb524ebd78be87a))
+* **subs:** translate subtitle font folder and Load from device UI (ja, zh-Hans, zh-Hant, es, ru) [skip ci] ([947d5b4](https://github.com/KW1J/stremio-morphe-patches/commit/947d5b42c6909fc9164c323540e4c1e257f5236c))
+
 ## [1.10.0-dev.2](https://github.com/KW1J/stremio-morphe-patches/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-12-18)
 
 ### Bug Fixes
